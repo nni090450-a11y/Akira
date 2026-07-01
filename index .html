@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Movie Date Invitation 🍿</title>
+<style>
+:root{
+  --bg:#09090c;
+  --panel:#15151b;
+  --panel2:#1e1e25;
+  --text:#ffffff;
+  --muted:#b9b9c3;
+  --red:#ef233c;
+  --pink:#ff4d6d;
+  --gold:#ffc857;
+  --green:#3ddc97;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 20% 15%,rgba(239,35,60,.24),transparent 30%),
+    radial-gradient(circle at 80% 10%,rgba(255,200,87,.12),transparent 25%),
+    linear-gradient(160deg,#070709,#180b10 60%,#050506);
+}
+.app{
+  width:min(460px,100%);
+  min-height:100vh;
+  margin:auto;
+  background:linear-gradient(180deg,rgba(15,15,19,.97),rgba(7,7,9,.99));
+  position:relative;
+  overflow:hidden;
+}
+.hero{
+  padding:26px 22px 18px;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.68)),
+    radial-gradient(circle at 50% 10%,rgba(255,77,109,.55),transparent 45%),
+    linear-gradient(135deg,#5c0c19,#1c0e14 60%,#101014);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-weight:900;letter-spacing:.4px;display:flex;align-items:center;gap:10px}
+.logo span:first-child{font-size:30px}
+.hero h1{font-size:28px;line-height:1.08;margin:26px 0 8px}
+.hero p{margin:0;color:#f5dbe0}
+.progress{display:flex;gap:6px;padding:16px 20px 0}
+.bar{height:5px;flex:1;border-radius:99px;background:#2c2c33;overflow:hidden}
+.bar::after{content:"";display:block;width:0;height:100%;background:linear-gradient(90deg,var(--red),var(--pink));transition:.35s}
+.bar.on::after{width:100%}
+.content{padding:20px 20px 34px}
+.step{display:none;animation:fade .35s ease}
+.step.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 14px 36px rgba(0,0,0,.3);
+}
+.center{text-align:center}
+.bigemoji{font-size:70px;animation:float 2.3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px) rotate(-2deg)}}
+h2{margin:0 0 10px;font-size:25px}
+.sub{margin:0 0 18px;color:var(--muted);line-height:1.5}
+.btn{
+  width:100%;
+  border:0;
+  border-radius:15px;
+  padding:14px 16px;
+  margin-top:10px;
+  color:#fff;
+  font-weight:800;
+  font-size:16px;
+  cursor:pointer;
+  background:linear-gradient(135deg,var(--red),var(--pink));
+  box-shadow:0 10px 24px rgba(239,35,60,.22);
+  transition:.2s;
+}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:#292930;box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid #3b3b44;box-shadow:none}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.movie-card,.choice-card{
+  display:flex;gap:13px;align-items:center;
+  padding:13px;border-radius:17px;
+  background:#19191f;border:1px solid #32323a;
+  margin-bottom:10px;cursor:pointer;transition:.2s;
+}
+.movie-card.selected,.choice-card.selected{
+  border-color:var(--pink);
+  box-shadow:0 0 0 2px rgba(255,77,109,.14);
+}
+.poster{
+  width:62px;height:82px;border-radius:12px;display:grid;place-items:center;
+  font-size:30px;background:linear-gradient(145deg,#3c0e18,#111);flex:none;
+}
+.movie-card h3,.choice-card h3{margin:0 0 5px;font-size:16px}
+.movie-card p,.choice-card p{margin:0;color:var(--muted);font-size:12px}
+label{display:block;margin:13px 0 7px;color:#ddd;font-size:14px}
+input,select{
+  width:100%;padding:13px 14px;border-radius:14px;border:1px solid #383842;
+  background:#17171c;color:#fff;font-size:15px;outline:none;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.option{
+  background:#19191f;border:1px solid #33333b;border-radius:16px;padding:14px;
+  cursor:pointer;min-height:105px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.option.selected{border-color:var(--pink);box-shadow:0 0 0 2px rgba(255,77,109,.13)}
+.option .emoji{font-size:30px}
+.option small{color:var(--muted)}
+.snack{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 0;border-bottom:1px solid #2d2d34;
+}
+.snack:last-child{border-bottom:0}
+.snack .left{display:flex;align-items:center;gap:10px}
+.snack .icon{font-size:28px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{
+  width:30px;height:30px;border:0;border-radius:50%;
+  background:#2b2b32;color:#fff;font-size:18px;cursor:pointer;
+}
+.skipbox{
+  display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #33333b;
+  border-radius:15px;background:#19191f;margin-top:13px;
+}
+.skipbox input{width:auto}
+.pay-stage{position:relative;min-height:250px}
+.pay-actions{display:grid;gap:12px;margin-top:18px}
+.runner{
+  position:relative;
+  transition:left .15s, top .15s, transform .15s;
+}
+.confirm-box{
+  display:none;
+  margin-top:16px;
+  padding:15px;
+  border-radius:16px;
+  background:#19191f;
+  border:1px solid #34343d;
+}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;min-height:60px}
+.summary{
+  background:linear-gradient(135deg,#fff5df,#fffaf0);
+  color:#151515;border-radius:20px;padding:20px;position:relative;overflow:hidden;
+}
+.summary::before,.summary::after{
+  content:"";position:absolute;top:50%;width:24px;height:24px;background:#101014;border-radius:50%;
+}
+.summary::before{left:-12px}.summary::after{right:-12px}
+.summary h3{font-size:24px;margin:0}
+.summary p{margin:7px 0;color:#333}
+.cut{border-top:2px dashed #c7bba9;margin:16px 0}
+.code{background:#111;color:#fff;border-radius:9px;padding:10px;text-align:center;font-family:monospace;letter-spacing:3px}
+.notice{
+  padding:13px;border-radius:14px;background:rgba(61,220,151,.12);
+  border:1px solid rgba(61,220,151,.28);color:#d8fff0;margin-top:14px;
+}
+.toast{
+  position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(90px);
+  background:#fff;color:#111;padding:12px 16px;border-radius:999px;
+  font-weight:800;transition:.3s;z-index:50;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confetti span{position:absolute;top:-20px;width:9px;height:14px;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.small{font-size:12px;color:var(--muted)}
+@media(min-width:461px){
+  .app{min-height:900px;margin:24px auto;border-radius:30px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="brand">
+      <div class="logo"><span>🎬</span><span>OUR MOVIE DATE</span></div>
+      <span>🍿</span>
+    </div>
+    <h1>A little invitation<br>for someone special ❤️</h1>
+    <p>Choose our perfect movie night together.</p>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <main class="content">
+    <!-- PAGE 1 -->
+    <section class="step active">
+      <div class="card center">
+        <div class="bigemoji">🎟️</div>
+        <h2>Will you go to the movies with me?</h2>
+        <p class="sub">I promise snacks, good seats, and a lovely memory together.</p>
+        <button class="btn" onclick="next()">Yes ❤️</button>
+        <button class="btn alt runner" id="noInvite">No 🙈</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section class="step">
+      <h2>Pick our movie 🎬</h2>
+      <p class="sub">Choose the movie you want us to watch.</p>
+      <div id="movies"></div>
+      <div class="nav">
+        <button class="btn ghost" onclick="prev()">Back</button>
+        <button class="btn" onclick="next()">Continue</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section class="step">
+      <h2>Choose cinema, date and time 📍</h2>
+      <label>Cinema</label>
+      <select id="cinema"></select>
+
+      <label>Date</label>
+      <input type="date" id="date">
+
+      <label>Time</label>
+      <select id="time"></select>
+
+      <div class="nav">
+        <button class="btn ghost" onclick="prev()">Back</button>
+        <button class="btn" onclick="next()">Continue</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section class="step">
+      <h2>Choose snacks 🍿</h2>
+      <p class="sub">Add anything you like, or skip this page.</p>
+
+      <div class="card">
+        <div class="snack">
+          <div class="left"><div class="icon">🍿</div><div><b>Large popcorn</b><div class="small">$3.50</div></div></div>
+          <div class="qty"><button onclick="changeQty('popcorn',-1)">−</button><b id="popcorn">1</b><button onclick="changeQty('popcorn',1)">+</button></div>
+        </div>
+        <div class="snack">
+          <div class="left"><div class="icon">🥤</div><div><b>Soft drink</b><div class="small">$1.50</div></div></div>
+          <div class="qty"><button onclick="changeQty('drink',-1)">−</button><b id="drink">2</b><button onclick="changeQty('drink',1)">+</button></div>
+        </div>
+        <div class="snack">
+          <div class="left"><div class="icon">🌭</div><div><b>Hot dog</b><div class="small">$2.50</div></div></div>
+          <div class="qty"><button onclick="changeQty('hotdog',-1)">−</button><b id="hotdog">0</b><button onclick="changeQty('hotdog',1)">+</button></div>
+        </div>
+        <div class="snack">
+          <div class="left"><div class="icon">🧀</div><div><b>Nachos with cheese</b><div class="small">$3.00</div></div></div>
+          <div class="qty"><button onclick="changeQty('nachos',-1)">−</button><b id="nachos">0</b><button onclick="changeQty('nachos',1)">+</button></div>
+        </div>
+        <div class="snack">
+          <div class="left"><div class="icon">🍫</div><div><b>Chocolate</b><div class="small">$1.80</div></div></div>
+          <div class="qty"><button onclick="changeQty('chocolate',-1)">−</button><b id="chocolate">0</b><button onclick="changeQty('chocolate',1)">+</button></div>
+        </div>
+        <div class="snack">
+          <div class="left"><div class="icon">🍦</div><div><b>Ice cream</b><div class="small">$2.20</div></div></div>
+          <div class="qty"><button onclick="changeQty('icecream',-1)">−</button><b id="icecream">0</b><button onclick="changeQty('icecream',1)">+</button></div>
+        </div>
+      </div>
+
+      <label class="skipbox">
+        <input type="checkbox" id="skipSnack" onchange="toggleSkipSnack()">
+        <span>Skip snacks for now</span>
+      </label>
+
+      <p style="text-align:right"><b>Snack total: $<span id="snackTotal">6.50</span></b></p>
+
+      <div class="nav">
+        <button class="btn ghost" onclick="prev()">Back</button>
+        <button class="btn" onclick="next()">Continue</button>
+      </div>
+    </section>
+
+    <!-- PAGE 5 -->
+    <section class="step">
+      <h2>Who will pay tonight? 💳</h2>
+      <p class="sub">Choose carefully 😌</p>
+
+      <div class="card pay-stage">
+        <div class="pay-actions">
+          <button class="btn alt runner" id="iPayBtn">I will pay 💸</button>
+          <button class="btn" id="youPayBtn">You will pay 😇</button>
+        </div>
+
+        <div class="confirm-box" id="confirmPay">
+          <h3 style="margin-top:0">Are you sure? 👀</h3>
+          <p class="sub">You are choosing to pay for our movie night.</p>
+          <div class="confirm-actions">
+            <button class="btn" id="sureYes">Yes, I’m sure 🙂</button>
+            <button class="btn alt runner" id="sureNo">No 😅</button>
+          </div>
+        </div>
+
+        <div class="notice" id="thanksBox" style="display:none">
+          I really appreciate your kindness 🙂
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="btn ghost" onclick="prev()">Back</button>
+        <button class="btn" id="summaryBtn" onclick="showSummary()" disabled style="opacity:.45">See summary</button>
+      </div>
+    </section>
+
+    <!-- LAST PAGE -->
+    <section class="step">
+      <div class="center">
+        <div class="bigemoji">🎉</div>
+        <h2>It’s a movie date!</h2>
+        <p class="sub">Here is the plan you chose.</p>
+      </div>
+      <div class="summary" id="summary"></div>
+      <button class="btn" onclick="copySummary()">Copy our plan</button>
+      <button class="btn alt" onclick="location.reload()">Start again</button>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast">Done</div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+const steps=[...document.querySelectorAll('.step')];
+const progress=document.getElementById('progress');
+let current=0;
+let selectedMovie='The Odyssey';
+let payer='';
+
+for(let i=0;i<steps.length-1;i++){
+  const b=document.createElement('div');
+  b.className='bar'+(i===0?' on':'');
+  progress.appendChild(b);
+}
+function renderProgress(){
+  [...progress.children].forEach((b,i)=>b.classList.toggle('on',i<=Math.min(current,progress.children.length-1)));
+}
+function next(){
+  steps[current].classList.remove('active');
+  current++;
+  steps[current].classList.add('active');
+  renderProgress();
+  scrollTo({top:0,behavior:'smooth'});
+}
+function prev(){
+  steps[current].classList.remove('active');
+  current--;
+  steps[current].classList.add('active');
+  renderProgress();
+  scrollTo({top:0,behavior:'smooth'});
+}
+function moveAway(el){
+  const x=Math.floor(Math.random()*180)-90;
+  const y=Math.floor(Math.random()*110)-55;
+  el.style.transform=`translate(${x}px,${y}px)`;
+}
+['mouseenter','touchstart','click'].forEach(ev=>{
+  document.getElementById('noInvite').addEventListener(ev,e=>{
+    e.preventDefault();
+    moveAway(e.currentTarget);
+  });
+});
+
+const movies=[
+['⚔️','The Odyssey','Epic adventure'],
+['👬','Me & My Brother','Drama'],
+['🩸','Exorcise: The Blood Demon','Horror'],
+['👻','The Legend of Moranak Meada’s Mother','Khmer horror'],
+['🍌','Minions & Monsters','Animation'],
+['🖤','Obsession','Thriller'],
+['🧙‍♀️','Suzzanna: Witchcraft','Supernatural horror'],
+['🦸‍♀️','Supergirl','Action'],
+['⚰️','Combined Funerals','Horror'],
+['🔔','Shake Rattle & Roll: Evil Origins','Horror anthology']
+];
+movies.forEach((m,i)=>{
+  const d=document.createElement('div');
+  d.className='movie-card'+(i===0?' selected':'');
+  d.innerHTML=`<div class="poster">${m[0]}</div><div><h3>${m[1]}</h3><p>${m[2]}</p></div>`;
+  d.onclick=()=>{
+    document.querySelectorAll('.movie-card').forEach(x=>x.classList.remove('selected'));
+    d.classList.add('selected');
+    selectedMovie=m[1];
+  };
+  document.getElementById('movies').appendChild(d);
+});
+
+const cinemas=[
+'Legend SenSok',
+'Legend Toul Kork',
+'Legend Eden Garden',
+'Legend Exchange Square',
+'Legend Olympia',
+'Legend Midtown',
+'Legend Noro Lane',
+'Legend Mean Chey',
+'Legend K Mall',
+'Legend 271 Mega Mall',
+'Legend Sihanoukville',
+'Legend Siem Reap'
+];
+cinemas.forEach(c=>{
+  const o=document.createElement('option');
+  o.value=o.textContent=c;
+  document.getElementById('cinema').appendChild(o);
+});
+
+for(let h=13;h<=23;h++){
+  for(let m of [0,30]){
+    if(h===23 && m===30) continue;
+    const d=new Date();
+    d.setHours(h,m,0,0);
+    const o=document.createElement('option');
+    o.value=o.textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+    document.getElementById('time').appendChild(o);
+  }
+}
+document.getElementById('date').min=new Date().toISOString().split('T')[0];
+
+const qty={popcorn:1,drink:2,hotdog:0,nachos:0,chocolate:0,icecream:0};
+const price={popcorn:3.5,drink:1.5,hotdog:2.5,nachos:3,chocolate:1.8,icecream:2.2};
+function changeQty(k,d){
+  if(document.getElementById('skipSnack').checked) return toast('Snacks are skipped');
+  qty[k]=Math.max(0,Math.min(9,qty[k]+d));
+  document.getElementById(k).textContent=qty[k];
+  updateSnackTotal();
+}
+function updateSnackTotal(){
+  const total=Object.keys(qty).reduce((s,k)=>s+qty[k]*price[k],0);
+  document.getElementById('snackTotal').textContent=total.toFixed(2);
+}
+function toggleSkipSnack(){
+  const skip=document.getElementById('skipSnack').checked;
+  if(skip){
+    Object.keys(qty).forEach(k=>{
+      qty[k]=0;
+      document.getElementById(k).textContent=0;
+    });
+    updateSnackTotal();
+  }
+}
+
+const iPayBtn=document.getElementById('iPayBtn');
+['mouseenter','touchstart','click'].forEach(ev=>{
+  iPayBtn.addEventListener(ev,e=>{
+    e.preventDefault();
+    moveAway(e.currentTarget);
+  });
+});
+document.getElementById('youPayBtn').onclick=()=>{
+  document.getElementById('confirmPay').style.display='block';
+};
+const sureNo=document.getElementById('sureNo');
+['mouseenter','touchstart','click'].forEach(ev=>{
+  sureNo.addEventListener(ev,e=>{
+    e.preventDefault();
+    moveAway(e.currentTarget);
+  });
+});
+document.getElementById('sureYes').onclick=()=>{
+  payer='You will pay';
+  document.getElementById('thanksBox').style.display='block';
+  const b=document.getElementById('summaryBtn');
+  b.disabled=false;
+  b.style.opacity='1';
+  confetti();
+};
+
+function snackText(){
+  if(Object.values(qty).every(v=>v===0)) return 'Skipped';
+  const names={
+    popcorn:'popcorn',
+    drink:'soft drink',
+    hotdog:'hot dog',
+    nachos:'nachos',
+    chocolate:'chocolate',
+    icecream:'ice cream'
+  };
+  return Object.keys(qty).filter(k=>qty[k]>0).map(k=>`${qty[k]} ${names[k]}`).join(', ');
+}
+function showSummary(){
+  if(!payer) return toast('Please choose who will pay');
+  const date=document.getElementById('date').value || 'Choose together';
+  const time=document.getElementById('time').value;
+  const cinema=document.getElementById('cinema').value;
+  const code=Math.random().toString(36).slice(2,8).toUpperCase();
+
+  document.getElementById('summary').innerHTML=`
+    <h3>ADMIT TWO 🎟️</h3>
+    <p><b>${selectedMovie}</b></p>
+    <p>${cinema}</p>
+    <div class="cut"></div>
+    <p><b>Date:</b> ${date}</p>
+    <p><b>Time:</b> ${time}</p>
+    <p><b>Snacks:</b> ${snackText()}</p>
+    <p><b>Tonight’s kind payer:</b> ${payer} 🙂</p>
+    <div class="cut"></div>
+    <div class="code">${code}</div>
+  `;
+  next();
+  confetti();
+}
+function copySummary(){
+  const text=document.getElementById('summary').innerText;
+  navigator.clipboard?.writeText(text).then(()=>toast('Movie plan copied ❤️')).catch(()=>toast('Press and hold to copy'));
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1700);
+}
+function confetti(){
+  const c=document.getElementById('confetti');
+  for(let i=0;i<50;i++){
+    const s=document.createElement('span');
+    s.style.left=Math.random()*100+'%';
+    s.style.background=['#ef233c','#ff4d6d','#ffc857','#3ddc97','#ffffff'][Math.floor(Math.random()*5)];
+    s.style.animationDelay=Math.random()*.8+'s';
+    c.appendChild(s);
+  }
+  setTimeout(()=>c.innerHTML='',3800);
+}
+</script>
+</body>
+</html>
